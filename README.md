@@ -4,7 +4,11 @@
 
 把课程目录变成每天能勾掉的任务。打开「今日」就能看到下一项学什么、还需要多久。一天没学完，可以先看顺延会影响哪些安排，再决定怎么改。
 
-[下载 macOS 预览版（Apple 芯片）](https://github.com/Gensouno/xujin/releases/download/v0.10.0-alpha.16/XUJIN-macOS-arm64.dmg) · [发布说明](https://github.com/Gensouno/xujin/releases/tag/v0.10.0-alpha.16) · [用 AI 整理清单](#用-ai-整理清单) · [从源码运行](#从源码运行)
+| macOS · Apple 芯片（M 系列） | Windows · x64 |
+| :--- | :--- |
+| [下载 macOS 预览版（DMG）](https://github.com/Gensouno/xujin/releases/download/v0.10.0-alpha.16/XUJIN-macOS-arm64.dmg) | [下载 Windows 测试版（EXE）](https://github.com/Gensouno/xujin/releases/download/v0.10.0-alpha.16/XUJIN-Windows-x64-test.exe) |
+
+[v0.10.0-alpha.16 发布说明](https://github.com/Gensouno/xujin/releases/tag/v0.10.0-alpha.16) · [用 AI 整理清单](#用-ai-整理清单) · [从源码运行](#从源码运行)
 
 ![序进XUJIN 的 macOS 今日页，左上角保留红黄绿窗口按钮，正文展示当日负载、待完成和已完成任务](docs/images/xujin-macos-today-window.webp)
 
@@ -17,12 +21,20 @@
 
 *两张截图均来自 macOS 预览版 v0.10.0-alpha.16，使用示例计划。*
 
-## 安装 macOS 版
+## 安装与升级
 
-**Apple 芯片（M 系列） · macOS 13 及以上。** [下载 DMG](https://github.com/Gensouno/xujin/releases/download/v0.10.0-alpha.16/XUJIN-macOS-arm64.dmg)，打开后将「序进XUJIN」拖入「应用程序」。预览版未经 Apple 开发者签名和公证，系统可能拦截首次启动。
+### macOS 预览版
+
+在搭载 Apple 芯片、运行 macOS 13 及以上版本的 Mac 上，打开 DMG，将「序进XUJIN」拖入「应用程序」。预览版未经 Apple 开发者签名和公证，系统可能拦截首次启动。
 
 - **升级旧版**：先导出 JSON 备份，再按 `⌘Q` 完全退出。点红色按钮只会隐藏窗口。
 - **从浏览器迁移**：先从原版导出备份，再到独立版预览导入内容。确认覆盖前，请核对计划和学习记录。详见[迁移与回退](MIGRATION.md)。
+
+### Windows 测试版（x64）
+
+下载后运行 `XUJIN-Windows-x64-test.exe`。安装包未经代码签名，Windows 可能提示发布者未知。
+
+[自动化测试](https://github.com/Gensouno/xujin/actions/runs/53096590404)已验证静默安装、启动和「今日」「月历」「任务」导航显示。学习记录的保存和重启恢复尚未验证，建议先用示例计划试用。[查看 Windows 测试版源码](https://github.com/Gensouno/xujin/tree/db760fb8682b30562109221cff5edc156d994021)
 
 ## 从一章课开始
 
@@ -71,7 +83,7 @@
 
 ## 从源码运行
 
-使用 `main` 分支开发。要构建与已发布预览版对应的版本，请切换到 [v0.10.0-alpha.16](https://github.com/Gensouno/xujin/tree/v0.10.0-alpha.16)。
+使用 `main` 分支开发。要构建与 macOS 预览版对应的版本，请切换到 [v0.10.0-alpha.16](https://github.com/Gensouno/xujin/tree/v0.10.0-alpha.16)。
 
 ### 浏览器
 
