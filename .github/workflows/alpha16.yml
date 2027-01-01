@@ -1,0 +1,70 @@
+name: Alpha 16 desktop installers
+on:
+  push:
+    branches: [build/alpha16-installers]
+permissions:
+  contents: read
+jobs:
+  mac:
+    if: github.repository == 'Gensouno/xujin'
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 595d24269ffaf90cf8a4a7381c94665cfb1c9231
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: npm ci
+      - run: npm run desktop:build
+      - run: |
+          set -eu
+          test "$(uname -m)" = arm64
+          cp src-tauri/target/release/bundle/dmg/*_0.10.0-alpha.16_aarch64.dmg XUJIN-macOS-arm64.dmg
+          hdiutil verify XUJIN-macOS-arm64.dmg
+          hdiutil attach -readonly -nobrowse -mountpoint "$RUNNER_TEMP/check" XUJIN-macOS-arm64.dmg
+          app=$(find "$RUNNER_TEMP/check" -maxdepth 1 -type d -name "*.app")
+          test "$(plutil -extract CFBundleShortVersionString raw "$app/Contents/Info.plist")" = 0.10.0-alpha.16
+          cmp "$app/Contents/MacOS/study-planner" src-tauri/target/release/study-planner
+          hdiutil detach "$RUNNER_TEMP/check"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: mac-arm64
+          path: XUJIN-macOS-arm64.dmg
+  windows:
+    if: github.repository == 'Gensouno/xujin'
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 595d24269ffaf90cf8a4a7381c94665cfb1c9231
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: npm ci
+      - shell: pwsh
+        run: |
+          magick src-tauri/icons/icon.png -define icon:auto-resize=256,128,64,48,32,16 src-tauri/icons/icon.ico
+          node -e "const c=require('./src-tauri/tauri.conf.json'); c.bundle.icon=['icons/icon.ico']; c.bundle.targets=['nsis']; c.app.windows[0].titleBarStyle='Visible'; delete c.app.windows[0].trafficLightPosition; c.app.windows[0].hiddenTitle=false;  c.app.security.csp=c.app.security.csp.replace('ipc: http://ipc.localhost','ipc: http://ipc.localhost https://ipc.localhost'); require('fs').writeFileSync('src-tauri/tauri.conf.json',JSON.stringify(c))"
+          npx tauri build --ci --no-sign --bundles nsis
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+      - uses: actions/upload-artifact@v4
+        with:
+          name: windows-x64-test
+          path: src-tauri/target/release/bundle/nsis/*.exe
+          if-no-files-found: error
+  publish:
+    needs: mac
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: mac-arm64
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create v0.10.0-alpha.16 XUJIN-macOS-arm64.dmg --repo Gensouno/xujin --verify-tag --prerelease --title '序进XUJIN · macOS 预览版 0.10.0-alpha.16' --notes '适用于 Apple 芯片（M 系列），macOS 13 或以上。下载 DMG，打开后将序进XUJIN 拖到「应用程序」。升级前请先导出备份并完全退出旧版。此包未经 Apple Developer ID 签名和公证，macOS 可能阻止启动。学习数据保存在各自设备上，安装包不含个人计划。'
