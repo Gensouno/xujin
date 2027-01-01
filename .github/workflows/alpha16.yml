@@ -50,6 +50,23 @@ jobs:
           node -e "const c=require('./src-tauri/tauri.conf.json'); c.bundle.icon=['icons/icon.ico']; c.bundle.targets=['nsis']; c.app.windows[0].titleBarStyle='Visible'; delete c.app.windows[0].trafficLightPosition; c.app.windows[0].hiddenTitle=false;  c.app.security.csp=c.app.security.csp.replace('ipc: http://ipc.localhost','ipc: http://ipc.localhost https://ipc.localhost'); require('fs').writeFileSync('src-tauri/tauri.conf.json',JSON.stringify(c))"
           npx tauri build --ci --no-sign --bundles nsis
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
+      - name: Test silent installation and window launch
+        shell: pwsh
+        run: |
+          $setup = Get-Item src-tauri/target/release/bundle/nsis/*.exe
+          $dir = "$env:RUNNER_TEMP\XujinTest"
+          $install = Start-Process $setup.FullName -ArgumentList "/S /D=$dir" -PassThru -Wait
+          if ($install.ExitCode) { throw "Installer failed: $($install.ExitCode)" }
+          $app = Start-Process "$dir\study-planner.exe" -PassThru
+          try {
+            for ($i = 0; $i -lt 45 -and !$app.MainWindowHandle -and !$app.HasExited; $i++) {
+              Start-Sleep 1
+              $app.Refresh()
+            }
+            if ($app.HasExited -or !$app.MainWindowHandle -or !$app.Responding) { throw "No responsive window" }
+          } finally {
+            if (!$app.HasExited) { $app.Kill() }
+          }
       - uses: actions/upload-artifact@v4
         with:
           name: windows-x64-test
