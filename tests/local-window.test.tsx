@@ -31,7 +31,7 @@ afterEach(() => {
 async function openSecondWindow() {
   const view = render(<StrictMode><AppProvider><TableBoundary>可编辑</TableBoundary></AppProvider></StrictMode>)
   await screen.findByRole('status')
-  expect(document.title).toBe('学习计划 · 等待接续')
+  expect(document.title).toBe('序进XUJIN · 等待接续')
   expect(screen.queryByRole('alert')).toBeNull()
   expect(request).toHaveBeenCalledTimes(1)
   const [name, options] = request.mock.calls[0]

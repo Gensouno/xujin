@@ -4,6 +4,10 @@
 
 把课程、练习和备考目标拆成每天能执行的任务。序进XUJIN 从 [yhwlwl/study-planner](https://github.com/yhwlwl/study-planner) 分叉，延续原项目「先收集、再排期、按真实进度修复计划」的做法，着重改进录入、日常执行和 macOS 本机体验。
 
+[下载 macOS 预览版（Apple 芯片）](https://github.com/Gensouno/xujin/releases/download/v0.10.0-alpha.16/XUJIN-macOS-arm64.dmg) · [发布说明](https://github.com/Gensouno/xujin/releases/tag/v0.10.0-alpha.16)
+
+适用于 macOS 13 及以上。打开 DMG，将应用拖入「应用程序」。升级前先导出备份并退出旧版。预览版未经 Apple 开发者签名和公证，系统可能拦截首次启动。
+
 ## 在原项目基础上改进了什么
 
 - **macOS 独立版。** 使用 Tauri 2 和系统 WebKit 打包，打开应用就能用，不需要启动 Chrome 或本地服务。原生中文菜单、可调宽并完全收起的侧栏、固定毛玻璃顶栏；关窗后可从 Dock 重新打开，`⌘Q` 完全退出。
@@ -33,14 +37,14 @@
 
 | 想做什么 | 从这里开始 |
 | --- | --- |
-| 构建序进XUJIN 的 macOS 预览版 | 使用 [`v0.10.0-alpha.16` 源码](https://github.com/Gensouno/xujin/tree/v0.10.0-alpha.16) 或 [开发预览分支](https://github.com/Gensouno/xujin/tree/docs/github-archive)。`main` 保留已验收的基线，桌面源码在预览分支。 |
+| 构建序进XUJIN 的 macOS 预览版 | 直接使用 `main` 分支。要复现上方安装包，请使用 [v0.10.0-alpha.16 源码](https://github.com/Gensouno/xujin/tree/v0.10.0-alpha.16)。 |
 | 用聊天 AI 做一份可导入的计划 | 从下方的考研用法开始。只需要 AI 能读写表格或输出文本，不必安装 Agent。 |
-| 在浏览器里试用序进XUJIN | 本 Fork 尚未发布在线演示，可用下面的命令本地运行。 |
-| 体验原作者的在线版 | [原项目在线体验](https://study-planner.yhwlwl.xyz)，由上游维护，与本 Fork 的版本和数据独立。 |
+| 在浏览器里试用序进XUJIN | 序进XUJIN 尚未发布在线演示，可用下面的命令本地运行。 |
+| 体验原作者的在线版 | [原项目在线体验](https://study-planner.yhwlwl.xyz)，由上游维护，与序进XUJIN 的版本和数据独立。 |
 
 ### 浏览器本地运行
 
-在[预览源码](https://github.com/Gensouno/xujin/tree/v0.10.0-alpha.16)的根目录运行：
+在仓库根目录运行：
 
 ```sh
 npm ci
@@ -59,7 +63,7 @@ npm run dev
 
 ### 构建 macOS 应用
 
-需要 macOS、Node.js、Rust stable 和 Xcode Command Line Tools。在预览源码根目录运行：
+需要 macOS、Node.js、Rust stable 和 Xcode Command Line Tools。在仓库根目录运行：
 
 ```sh
 npm ci
