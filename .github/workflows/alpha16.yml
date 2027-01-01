@@ -32,15 +32,13 @@ jobs:
           $env:WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS = '--force-renderer-accessibility'
           $app = Start-Process "$dir\study-planner.exe" -PassThru
           try {
-            for ($i = 0; $i -lt 45 -and !$app.MainWindowHandle -and !$app.HasExited; $i++) {
-              Start-Sleep 1
-              $app.Refresh()
-            }
-            if ($app.HasExited -or !$app.MainWindowHandle -or !$app.Responding) { throw "No responsive window" }
             Add-Type -AssemblyName UIAutomationClient
-            $root = [System.Windows.Automation.AutomationElement]::FromHandle($app.MainWindowHandle)
             for ($i = 0; $i -lt 45; $i++) {
               Start-Sleep 1
+              $app.Refresh()
+              if ($app.HasExited) { throw "Application exited" }
+              if ($app.MainWindowHandle -eq [IntPtr]::Zero -or !$app.Responding) { continue }
+              $root = [System.Windows.Automation.AutomationElement]::FromHandle($app.MainWindowHandle)
               $nodes = $root.FindAll([System.Windows.Automation.TreeScope]::Descendants, [System.Windows.Automation.Condition]::TrueCondition)
               $names = @($nodes | ForEach-Object { $_.Current.Name })
               if ($names -contains '今日' -and $names -contains '月历' -and $names -contains '任务') { break }
