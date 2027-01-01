@@ -1,0 +1,39 @@
+name: Attach tested Windows installer to alpha 16
+on:
+  push:
+    branches: [release/windows-alpha16-asset]
+permissions:
+  actions: read
+  contents: write
+jobs:
+  attach:
+    if: github.repository == 'Gensouno/xujin'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 53096590404
+          name: windows-x64-test
+          path: installer
+      - name: Publish the tested NSIS package without replacing existing assets
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: Gensouno/xujin
+        run: |
+          set -eu
+          shopt -s nullglob
+          files=(installer/*.exe)
+          test "${#files[@]}" -eq 1
+          file "${files[0]}" | grep -F 'PE32'
+          tag=v0.10.0-alpha.16
+          asset=XUJIN-Windows-x64-test.exe
+          mv "${files[0]}" "$asset"
+          gh release view "$tag" --json body --jq .body > notes.md
+          if ! gh release view "$tag" --json assets --jq '.assets[].name' | grep -Fxq "$asset"; then
+            gh release upload "$tag" "$asset"
+          fi
+          if ! grep -q 'Windows x64' notes.md; then
+            printf '\n\n**Windows x64 测试版**：下载 XUJIN-Windows-x64-test.exe。已在 Windows 上验证静默安装、启动及今日、月历、任务导航显示。未验证学习记录的保存与重启恢复，请先用示例数据试用。此测试包未经代码签名。\n\n[Windows 测试包对应源码](https://github.com/Gensouno/xujin/tree/db760fb8682b30562109221cff5edc156d994021) · [构建与测试记录](https://github.com/Gensouno/xujin/actions/runs/53096590404)\n' >> notes.md
+          fi
+          gh release edit "$tag" --title '序进XUJIN · macOS 预览版与 Windows 测试版 0.10.0-alpha.16' --notes-file notes.md
