@@ -1,44 +1,16 @@
-name: Alpha 16 desktop installers
+name: Windows installer smoke test
 on:
   push:
-    branches: [build/alpha16-installers]
+    branches: [test/windows-alpha16]
 permissions:
   contents: read
 jobs:
-  mac:
-    if: github.repository == 'Gensouno/xujin'
-    runs-on: macos-15
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          ref: 595d24269ffaf90cf8a4a7381c94665cfb1c9231
-          persist-credentials: false
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 24
-      - run: npm ci
-      - run: npm run desktop:build
-      - run: |
-          set -eu
-          test "$(uname -m)" = arm64
-          cp src-tauri/target/release/bundle/dmg/*_0.10.0-alpha.16_aarch64.dmg XUJIN-macOS-arm64.dmg
-          hdiutil verify XUJIN-macOS-arm64.dmg
-          hdiutil attach -readonly -nobrowse -mountpoint "$RUNNER_TEMP/check" XUJIN-macOS-arm64.dmg
-          app=$(find "$RUNNER_TEMP/check" -maxdepth 1 -type d -name "*.app")
-          test "$(plutil -extract CFBundleShortVersionString raw "$app/Contents/Info.plist")" = 0.10.0-alpha.16
-          cmp "$app/Contents/MacOS/study-planner" src-tauri/target/release/study-planner
-          hdiutil detach "$RUNNER_TEMP/check"
-      - uses: actions/upload-artifact@v4
-        with:
-          name: mac-arm64
-          path: XUJIN-macOS-arm64.dmg
   windows:
     if: github.repository == 'Gensouno/xujin'
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: 595d24269ffaf90cf8a4a7381c94665cfb1c9231
           persist-credentials: false
       - uses: actions/setup-node@v4
         with:
@@ -57,6 +29,7 @@ jobs:
           $dir = "$env:RUNNER_TEMP\XujinTest"
           $install = Start-Process $setup.FullName -ArgumentList "/S /D=$dir" -PassThru -Wait
           if ($install.ExitCode) { throw "Installer failed: $($install.ExitCode)" }
+          $env:WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS = '--remote-debugging-port=9222'
           $app = Start-Process "$dir\study-planner.exe" -PassThru
           try {
             for ($i = 0; $i -lt 45 -and !$app.MainWindowHandle -and !$app.HasExited; $i++) {
@@ -64,6 +37,8 @@ jobs:
               $app.Refresh()
             }
             if ($app.HasExited -or !$app.MainWindowHandle -or !$app.Responding) { throw "No responsive window" }
+            node .github/check-window.mjs
+            if ($LASTEXITCODE) { throw "Today page did not load" }
           } finally {
             if (!$app.HasExited) { $app.Kill() }
           }
@@ -72,16 +47,3 @@ jobs:
           name: windows-x64-test
           path: src-tauri/target/release/bundle/nsis/*.exe
           if-no-files-found: error
-  publish:
-    needs: mac
-    runs-on: ubuntu-latest
-    permissions:
-      contents: write
-    steps:
-      - uses: actions/download-artifact@v4
-        with:
-          name: mac-arm64
-      - env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          gh release create v0.10.0-alpha.16 XUJIN-macOS-arm64.dmg --repo Gensouno/xujin --verify-tag --prerelease --title '序进XUJIN · macOS 预览版 0.10.0-alpha.16' --notes '适用于 Apple 芯片（M 系列），macOS 13 或以上。下载 DMG，打开后将序进XUJIN 拖到「应用程序」。升级前请先导出备份并完全退出旧版。此包未经 Apple Developer ID 签名和公证，macOS 可能阻止启动。学习数据保存在各自设备上，安装包不含个人计划。'

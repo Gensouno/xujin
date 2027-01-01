@@ -57,3 +57,5 @@
 - U23：README 更新 macOS 今日和月历预览。使用 v0.10.0-alpha.16 隔离 WebKit 与示例计划，合成窗口时保留原生红黄绿按钮；已目视核对页面、导航和按钮。
 
 - U24：v0.10.0-alpha.16 从已验证标签构建 Apple 芯片 DMG，校验挂载后发布预览；Windows NSIS 单独试构建，仅供测试。
+
+- U25：Windows 测试分支仅允许打包应用的 http://tauri.localhost 来源；用临时用户环境静默安装 NSIS，检查窗口响应和今日导航。

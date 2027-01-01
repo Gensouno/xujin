@@ -1,7 +1,11 @@
 use tauri::{webview::NewWindowResponse, Manager, Url, WebviewWindow, WebviewWindowBuilder};
 
 fn local(url: &Url) -> bool {
-    (url.scheme() == "tauri" && url.host_str() == Some("localhost"))
+    #[cfg(target_os = "windows")]
+    let bundled = url.origin().ascii_serialization() == "http://tauri.localhost";
+    #[cfg(not(target_os = "windows"))]
+    let bundled = url.scheme() == "tauri" && url.host_str() == Some("localhost");
+    bundled
         || (tauri::is_dev() && url.origin().ascii_serialization() == "http://127.0.0.1:1420")
 }
 
@@ -104,13 +108,18 @@ mod tests {
     use super::*;
     #[test]
     fn only_bundled_navigation_and_explicit_dev_origin() {
-        assert!(local(
-            &Url::parse("tauri://localhost/index.html#today").unwrap()
-        ));
+        let bundled = if cfg!(target_os = "windows") {
+            "http://tauri.localhost/index.html#today"
+        } else {
+            "tauri://localhost/index.html#today"
+        };
+        assert!(local(&Url::parse(bundled).unwrap()));
         for address in [
             "file:///tmp/test",
             "https://github.com",
             "tauri://localhost.example/",
+            "http://tauri.localhost.example/",
+            "http://tauri.localhost:9123/",
             "http://127.0.0.1:5186/",
         ] {
             assert!(!local(&Url::parse(address).unwrap()));
