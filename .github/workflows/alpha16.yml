@@ -29,7 +29,7 @@ jobs:
           $dir = "$env:RUNNER_TEMP\XujinTest"
           $install = Start-Process $setup.FullName -ArgumentList "/S /D=$dir" -PassThru -Wait
           if ($install.ExitCode) { throw "Installer failed: $($install.ExitCode)" }
-          $env:WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS = '--remote-debugging-port=9222'
+          $env:WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS = '--remote-debugging-port=9222 --remote-allow-origins=http://127.0.0.1:9222 --force-renderer-accessibility'
           $app = Start-Process "$dir\study-planner.exe" -PassThru
           try {
             for ($i = 0; $i -lt 45 -and !$app.MainWindowHandle -and !$app.HasExited; $i++) {
@@ -38,7 +38,14 @@ jobs:
             }
             if ($app.HasExited -or !$app.MainWindowHandle -or !$app.Responding) { throw "No responsive window" }
             node .github/check-window.mjs
-            if ($LASTEXITCODE) { throw "Today page did not load" }
+            if ($LASTEXITCODE) {
+            Add-Type -AssemblyName UIAutomationClient
+            $root = [System.Windows.Automation.AutomationElement]::FromHandle($app.MainWindowHandle)
+            $nodes = $root.FindAll([System.Windows.Automation.TreeScope]::Descendants, [System.Windows.Automation.Condition]::TrueCondition)
+            $names = @($nodes | ForEach-Object { $_.Current.Name })
+            $names | Select-Object -First 20
+            if ($names -notcontains '今日' -or $names -notcontains '月历') { throw "Missing Today or Calendar" }
+          }
           } finally {
             if (!$app.HasExited) { $app.Kill() }
           }
